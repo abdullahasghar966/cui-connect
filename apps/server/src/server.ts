@@ -9,6 +9,7 @@ import { resetPresence } from './realtime/presence';
 import type { IoServer } from './realtime/types';
 import { seedDatabase } from './seed/seed';
 import { ensureAcademicDefaults } from './services/academic-setup';
+import { startDemoReset } from './services/demo-reset';
 import { startFileSweeper } from './services/files';
 import { stopQuizTimers } from './services/quizzes';
 import { startReminderScheduler } from './services/reminders';
@@ -26,6 +27,8 @@ export interface StartOptions {
    * unit tests, which call them directly).
    */
   background?: boolean;
+  /** Public demo: restore the demo campus every night at this campus hour (0–23). */
+  demoResetHour?: number;
 }
 
 export interface RunningServer {
@@ -58,6 +61,10 @@ export async function startServer(options: StartOptions): Promise<RunningServer>
   const { port } = httpServer.address() as AddressInfo;
   const background =
     options.background === false ? [] : [startReminderScheduler(), startFileSweeper()];
+  if (options.demoResetHour !== undefined) {
+    background.push(startDemoReset(realtime.io, options.demoResetHour));
+    logger.info(`Demo campus resets nightly at ${options.demoResetHour}:00 campus time`);
+  }
 
   return {
     url: `http://localhost:${port}`,

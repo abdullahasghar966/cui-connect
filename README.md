@@ -214,7 +214,7 @@ The app is one Node.js process (UI + API + Socket.IO), so it needs a host that k
 2. **Render:** *New → Blueprint*, pick this GitHub repository, then fill in the two values it asks for: `MONGODB_URI` (the Atlas string) and `SETUP_CODE` (any secret phrase).
 3. Open the `https://….onrender.com` link. The **Set up CUI Connect** page asks for the setup code and creates your administrator; the admin console then shows a five-step checklist (departments → faculty and staff → sections → students → courses).
 
-The live site at https://cui-connect.onrender.com runs as a **public demo**: the sample campus with one-click demo accounts on the login page, restored fresh every time the service starts. The free service sleeps after 15 minutes without visitors; the next visit wakes it in about a minute.
+The live site at https://cui-connect.onrender.com runs as a **public demo**: the sample campus with one-click demo accounts on the login page, restored fresh every time the service starts and every night at 4 AM Pakistan time. A small GitHub Actions workflow ([`keep-warm.yml`](.github/workflows/keep-warm.yml)) visits it every 10 minutes so the free service never falls asleep and opens instantly.
 
 For a **real campus** instead, set `AUTO_SEED` and `DEMO_MODE` to `false` and `SEED_ON_START` to `none` in `render.yaml` (or the Render dashboard): the site then starts empty, the setup page creates your administrator, and everyone signs in with the account the admin creates for them.
 
@@ -315,7 +315,7 @@ The rules live in one pure, fully unit-tested module, [`packages/shared/src/poli
 ## Testing
 
 ```bash
-npm test        # 321 tests: policy and academic rules + Socket.IO integration
+npm test        # 324 tests: policy and academic rules + Socket.IO integration
 npm run e2e     # 49 browser tests with several people at once
 ```
 
@@ -356,6 +356,7 @@ Everything works without a `.env` file. To customise, copy `.env.example` to `.e
 | `COOKIE_SECURE` | `false` | Set `true` behind HTTPS |
 | `SETUP_CODE` | *(empty)* | Code the first-run setup page asks for before creating the first admin |
 | `TRUST_PROXY` | `loopback` | Proxy hops to trust for client IPs (`1` behind a host's load balancer) |
+| `DEMO_RESET_HOUR` | *(empty)* | Public demo only: restore the demo campus every night at this hour (Pakistan time) |
 | `PUSH_CONTACT` | *(the site's address)* | Contact (`mailto:` or `https://`) sent with phone push notifications |
 
 ## Troubleshooting

@@ -48,6 +48,17 @@ const schema = z.object({
   AUTO_SEED: z.stringbool().default(true),
   DEMO_MODE: z.stringbool().default(true),
   SEED_ON_START: z.enum(['reset', 'none']).default('none'),
+  /**
+   * Public demo sites only: restore the demo campus every night at this hour, campus time
+   * (Asia/Karachi), so visitors' changes don't pile up and the demo's dates stay current
+   * ("due in 4 days" never turns into overdue). Empty = never.
+   */
+  DEMO_RESET_HOUR: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => (v ? Number(v) : undefined))
+    .pipe(z.number().int().min(0).max(23).optional()),
   LOGIN_RATE_LIMIT: z.coerce.number().int().min(1).default(20),
   MESSAGE_BURST: z.coerce.number().int().min(1).default(8),
   MESSAGE_RATE_PER_SEC: z.coerce.number().min(0.1).default(2),

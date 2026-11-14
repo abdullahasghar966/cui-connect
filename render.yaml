@@ -40,6 +40,10 @@ services:
         value: "true"
       - key: SEED_ON_START
         value: "reset"
+      # ...and every night at 4 AM Pakistan time, so the demo's dates stay current while the
+      # keep-warm workflow (.github/workflows/keep-warm.yml) stops the service from sleeping.
+      - key: DEMO_RESET_HOUR
+        value: "4"
       # The embedded MongoDB binary is only for local development; don't download it here.
       - key: MONGOMS_DISABLE_POSTINSTALL
         value: "1"

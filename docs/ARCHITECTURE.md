@@ -375,4 +375,4 @@ The app runs as one Node process, which comfortably serves a campus department. 
 | Integration | Vitest + in-memory MongoDB + several `socket.io-client`s + `fetch` | Real server behaviour: boundaries, room isolation, live membership sync, moderation, DM rules, rate limiting, validation, idempotency, presence, read receipts, revocation, the `/admin` namespace, provisioning, plus every university service (attendance windows, marks, exams, coursework and a full live quiz, registration and event races, fees, requests, evaluation anonymity, ID cards, push) |
 | End-to-end | Playwright (Chromium), production build | Several people in separate browser contexts see each other's changes live across chat and the university features (49 tests) |
 
-In total: **321** unit and integration tests and **49** end-to-end tests, all passing.
+In total: **324** unit and integration tests and **49** end-to-end tests, all passing.
