@@ -8,11 +8,14 @@
 
 The university's structure (departments, sections, course offerings, offices) creates the groups. A server-side policy engine enforces **communication boundaries**: who can post in which group, who can join it, who can moderate it, and who can message whom directly. Every boundary is checked on the server for every Socket.IO event and REST call, and the UI explains each rule to the user.
 
+On top of the chat, CUI Connect runs the rest of a student's university life in real time: **timetable, QR attendance, marks and GPA, exams and seating, coursework with live quizzes, course registration, fees, requests, anonymous teacher evaluation, campus events, transport, a digital ID card** and more (see [University features](#university-features)).
+
 ![Instructor view of a course group with the members panel](docs/screenshots/chat-instructor.png)
 
 ## Contents
 
 - [Features](#features)
+- [University features](#university-features)
 - [Quick start](#quick-start)
 - [Demo accounts](#demo-accounts)
 - [Deploy (one permanent link)](#deploy-one-permanent-link)
@@ -91,6 +94,52 @@ The university's structure (departments, sections, course offerings, offices) cr
 |---|---|
 | ![Enrollment manager](docs/screenshots/admin-enrollment.png) | ![Class group in dark mode](docs/screenshots/chat-dark.png) |
 
+## University features
+
+After signing in, everyone lands on **Home** ("your day at a glance": today's classes, what's due, fees, coming events). The app rail has five areas: **Chats**, **Academics**, **Campus**, **Services** and **You**. Every change below reaches the people it concerns live (Socket.IO notifications), with optional phone push.
+
+**Academics**
+
+| Feature | What it does |
+|---|---|
+| **Timetable** | Week grid per section, teacher or room; teachers cancel or move a class and students see it live. Holidays and exam weeks suspend classes automatically |
+| **Course catalog** | Search courses, prerequisites and "required for", sections with teacher, seats and schedule, CLOs, outline and grading |
+| **QR attendance** | The teacher shows a QR code that changes every 10 seconds (HMAC token); students scan it on their phones and appear on the teacher's live roster. Per-course percentages, "you can miss N more", shortage warnings |
+| **Marks, GPA, CGPA** | Spreadsheet-style marks sheet, publish per assessment, custom weights, finalise to grades; students see their breakdown, projected grade, "what do I need" and CGPA (a retaken course counts once) |
+| **Transcript and degree progress** | Printable transcript; progress against the degree plan (passed / failed / current / planned) |
+| **Exams** | The Examination Office builds date sheets with clash checks (students and rooms), publishes them and allocates seats that mix sections; printable seating charts |
+| **Coursework** | Assignments with file submissions (on time / late / closed), feedback and grades that feed the marks sheet; course materials by week |
+| **Live quizzes** | Kahoot-style quizzes over Socket.IO: the teacher runs questions with a timer, students answer on their phones, live bars and a ranking; scores become quiz marks |
+| **Calendar and reminders** | Academic calendar (Director's Office) plus "My calendar" with classes, papers, deadlines, events and appointments; reminders the evening before |
+| **Room finder** | Which rooms are free now or at any time, and what's on in each |
+| **Teachers and office hours** | Directory with office, hours and courses; students book 15-minute office-hour slots (no double bookings) |
+| **Course registration** | Next-term offers with live seat counts; prerequisite, clash and credit-limit checks run the same in the browser and on the server; batch-advisor approval |
+| **Anonymous teacher evaluation** | Answers are stored with no student id and at random positions; results show only after evaluation closes and only with 3+ answers |
+
+**Campus:** events with RSVP and limited places (live counts, approval by Student Affairs), a campus map with opening hours and free rooms, a jobs board, lost & found with photos and claims, and bus routes with "your next bus" and same-day delay notices.
+
+**Services:** requests and applications (leave, transcript, bonafide, ID card) routed to the right office with a status timeline, complaints to Student Affairs, and fees: challans by the Accounts Office, late fees, payment recording and a printable three-copy bank challan.
+
+**Chat upgrades:** @mentions, replies, reactions, pinned messages, polls, anonymous questions in course chats and message search (Ctrl/⌘ + K searches chats, courses, teachers, rooms and messages).
+
+**You:** profile photo, a **digital ID card** whose QR opens a public verification page (a lost card is replaced and the old QR stops verifying), notification settings per kind, and phone push notifications (installable web app).
+
+| Home: your day at a glance | Live QR attendance (teacher's screen) |
+|---|---|
+| ![Student home page](docs/screenshots/uni-home.png) | ![Rotating QR code and live roster](docs/screenshots/uni-attendance-qr.png) |
+
+| Timetable | Results, GPA and CGPA |
+|---|---|
+| ![Weekly timetable](docs/screenshots/uni-timetable.png) | ![Results with projected grades](docs/screenshots/uni-results.png) |
+
+| Course registration with live seats | Fees and challans |
+|---|---|
+| ![Registration page](docs/screenshots/uni-registration.png) | ![Fees page with an overdue challan](docs/screenshots/uni-fees.png) |
+
+| Campus map | Digital ID card |
+|---|---|
+| ![Campus map with free rooms](docs/screenshots/uni-campus-map.png) | ![Digital ID card with QR](docs/screenshots/uni-id-card.png) |
+
 ## Quick start
 
 **Requirements:** Node.js 22.12+ (developed on Node 24) and npm. MongoDB is **optional**.
@@ -144,9 +193,18 @@ The password for every account is **`Comsats@2026`**. Students can sign in with 
 | Ali Raza (BCS-7A, CR) | `FA23-BCS-001` | Member of the CR council and the Exam Coordination Cell |
 | Hira Khan (BCS-7A) | `FA23-BCS-002` | Read-only in notices; *New message* lists only allowed people |
 | Usman Tariq (BCS-7B, CR) | `FA23-BCS-031` | Can't see any BCS-7A conversation |
-| Examination Office (staff) | `exam.office@comsats.edu.pk` | Can message anyone; posts in the Exam Coordination Cell |
+| Examination Office (staff) | `exam.office@comsats.edu.pk` | Can message anyone; posts in the Exam Coordination Cell; date sheets and seating |
+| Accounts Office (staff) | `accounts.office@comsats.edu.pk` | Fee desk: record Usman's unpaid challan and he sees it live |
+| Student Affairs (staff) | `student.affairs@comsats.edu.pk` | Approve Ali's class dinner event; replace Usman's lost ID card |
 
-All 37 accounts are defined in [`apps/server/src/seed/data.ts`](apps/server/src/seed/data.ts). Run `npm run seed` to reset the demo data at any time.
+**Try the university features** (two windows, one normal and one private):
+- Dr. Imran opens **Academics → Attendance → Take attendance** and Hira scans the QR code with her phone (or opens the link): her name appears on his roster.
+- Dr. Imran starts the draft quiz *Quick check: Socket.IO rooms* in **Coursework** and Hira answers it live.
+- Hira sends a **registration** plan; Dr. Imran approves it and her page updates.
+- Hira takes the last place in the *ACM contest* in **Campus → Events**; a second student sees it full instantly.
+- A signed-out window opens a student's ID-card QR link and sees **Valid card**.
+
+All demo accounts are defined in [`apps/server/src/seed/data.ts`](apps/server/src/seed/data.ts). Run `npm run seed` to reset the demo data at any time.
 
 ## Deploy (one permanent link)
 
@@ -213,23 +271,26 @@ The rules live in one pure, fully unit-tested module, [`packages/shared/src/poli
 |---|---|
 | Real-time | **Socket.IO 4.8**: typed events, rooms, namespaces, acknowledgements, connection-state recovery |
 | Server | Node.js 24, **Express 5**, TypeScript 7, Zod 4, pino, helmet, express-rate-limit |
-| Database | **MongoDB + Mongoose 9**; an embedded `mongod` (mongodb-memory-server) when no URI is set |
+| Database | **MongoDB + Mongoose 9**; an embedded `mongod` (mongodb-memory-server) when no URI is set; uploads (submissions, materials, photos) in **GridFS**, 5 MB per file |
 | Auth | httpOnly SameSite cookie with a JWT (jose); **argon2id** password hashing |
-| Web | **React 19**, Vite 8, React Router 8, Tailwind CSS 4, Radix UI, TanStack Query 5, Zustand 5 |
+| Web | **React 19**, Vite 8, React Router 8, Tailwind CSS 4, Radix UI, TanStack Query 5, Zustand 5, `qrcode.react` (attendance and ID card QR codes) |
+| Push | **web-push** with VAPID keys generated and stored in the database; service worker + web app manifest (installable) |
 | Quality | Vitest 5 (unit + multi-client integration), Playwright (multi-user E2E), Biome 2 |
 
 ## Project structure
 
 ```
-├─ packages/shared/     # Shared by server and web: policy engine, Zod schemas, DTOs, typed Socket.IO events
+├─ packages/shared/     # Shared by server and web: policy engine, access rules, academic rules
+│                       # (grading, registration checks, fees, evaluation…), Zod schemas, DTOs, typed events
 ├─ apps/server/         # Express + Socket.IO + Mongoose
 │  ├─ src/realtime/     # Socket auth, rooms, event handlers, presence, /admin namespace
-│  ├─ src/services/     # Provisioning, messages, DMs, moderation, users, structure, audit
-│  ├─ src/http/         # REST API (auth, groups, admin)
+│  ├─ src/services/     # Chat (messages, DMs, moderation, provisioning) and university services
+│  │                    # (timetable, attendance, marks, exams, coursework, quizzes, fees, registration, …)
+│  ├─ src/http/         # REST API
 │  ├─ src/models/       # Mongoose models
-│  ├─ src/seed/         # Demo COMSATS campus
+│  ├─ src/seed/         # Demo COMSATS campus with a full term of data
 │  └─ test/             # Integration tests with real Socket.IO clients
-├─ apps/web/            # React app (chat + admin console)
+├─ apps/web/            # React app: Home, Chats, Academics, Campus, Services, You, admin console
 ├─ e2e/                 # Playwright tests (several users in separate browser contexts)
 └─ docs/                # Architecture notes and screenshots
 ```
@@ -252,11 +313,11 @@ The rules live in one pure, fully unit-tested module, [`packages/shared/src/poli
 ## Testing
 
 ```bash
-npm test        # 123 tests: policy matrix + Socket.IO integration
-npm run e2e     # 9 browser tests with several people at once
+npm test        # 321 tests: policy and academic rules + Socket.IO integration
+npm run e2e     # 49 browser tests with several people at once
 ```
 
-- **Policy unit tests:** every role × group type × action, all DM rules.
+- **Unit tests:** every role × group type × action, all DM rules, and the shared academic rules (grade scale and CGPA, registration checks, fee amounts and late fees, attendance outlook, next bus, ID-card validity…).
 - **Integration tests:** spin up the real server against an in-memory MongoDB and connect several authenticated `socket.io-client`s. They prove that:
   - forbidden posts are rejected and never reach anyone;
   - rooms are isolated between sections;
@@ -267,12 +328,17 @@ npm run e2e     # 9 browser tests with several people at once
   - idempotent retries store one message;
   - typing, presence and read receipts reach only the right people;
   - deactivation disconnects live sockets;
-  - only admins can join `/admin`.
+  - only admins can join `/admin`;
+  - and for the university features: QR check-in windows, marks publishing and finalising, exam clash checks and seating, a full live quiz over sockets, the last registration seat or event place going to only one of two people at once, fee payments and reminders, evaluation answers that can't be linked to a student, and public ID-card checks.
 - **End-to-end tests:** run the production build in Chromium with separate browser contexts (different people). Examples:
   - an instructor locks a course and the student's composer switches to read-only instantly;
   - an admin adds a student to a society and it appears in their sidebar live;
   - an admin enrolls a repeater from another section, or moves a student to another section, and the student's sidebar changes live;
-  - scrolling up loads older messages page by page.
+  - scrolling up loads older messages page by page;
+  - a student hands in an assignment, the teacher grades it and the student sees the grade live;
+  - a live quiz runs on a phone-sized screen;
+  - the Accounts Office records a payment and the student's fee page updates;
+  - a signed-out guard verifies an ID card, which stops verifying once it's replaced.
 
 ## Configuration
 
@@ -288,6 +354,7 @@ Everything works without a `.env` file. To customise, copy `.env.example` to `.e
 | `COOKIE_SECURE` | `false` | Set `true` behind HTTPS |
 | `SETUP_CODE` | *(empty)* | Code the first-run setup page asks for before creating the first admin |
 | `TRUST_PROXY` | `loopback` | Proxy hops to trust for client IPs (`1` behind a host's load balancer) |
+| `PUSH_CONTACT` | *(the site's address)* | Contact (`mailto:` or `https://`) sent with phone push notifications |
 
 ## Troubleshooting
 

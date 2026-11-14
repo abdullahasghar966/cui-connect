@@ -2,7 +2,7 @@
 
 **Live site:** https://cui-connect.onrender.com
 
-This guide walks through every feature in the order you'll use them: build the campus as the admin, hand out accounts, then chat, moderate and watch the boundaries work.
+This guide walks through every feature in the order you'll use them: build the campus as the admin, hand out accounts, then chat, moderate and watch the boundaries work. Section 6 covers the university features (timetable, attendance, marks, exams, coursework, registration, fees, campus life, ID card).
 
 > **Good to know about the free hosting.** After 15 minutes with nobody online, the site sleeps. The next visitor waits about a minute while it wakes up. Nothing is lost: all data lives in MongoDB Atlas. Once people are chatting, it stays awake.
 
@@ -188,7 +188,58 @@ Changes apply to everyone online immediately.
 
 ---
 
-## 6. Demo: prove the boundaries work (viva checklist)
+## 6. University features
+
+After signing in, everyone lands on **Home**: today's classes, what's due, unpaid fees and coming events. The app rail on the left has **Chats**, **Academics**, **Campus**, **Services** and **You** (on phones, Campus, Services and You are in the account menu). Who sees what depends on the person's post; pages they can't use simply don't appear.
+
+### 6.1 Academic setup (admin, once per campus)
+**Admin console → Academic setup** has four tabs. Fill them in this order:
+
+1. **Terms:** the current term (e.g. `FA26`) with its start and end dates, and the minimum attendance (default 80%).
+2. **Rooms:** classrooms, labs and halls with block, floor and capacity (exam rows × columns for seating).
+3. **Course catalog:** every course with credits, prerequisites, CLOs and outline (one at a time or **Import CSV**).
+4. **Degree programmes:** the semester-by-semester plan of each programme (used by degree progress and registration).
+
+Then the department office (or the admin) builds each section's week in **Academics → Timetable → Edit**.
+
+### 6.2 Academics
+
+| Page | Students | Teachers and offices |
+|---|---|---|
+| **Timetable** | Your week; cancelled or moved classes are marked; holidays and exam weeks show why there are no classes | Cancel or move one class (students are told); department offices edit the timetable |
+| **Courses** | Search the catalog; a course page shows sections, prerequisites, outline and grading | The same |
+| **Attendance** | Per-course percentage, "you can miss N more", class-by-class record | **Take attendance** shows a QR code that changes every 10 seconds; students scan it and appear on your list live. Mark present / late / absent / leave by hand; close to mark the rest absent |
+| **Results** | Marks as they're published, projected grade, "what do I need", GPA and CGPA | **Marks** opens a spreadsheet per course: add assessments, enter marks (Enter moves down), publish, set weights, finalise grades |
+| **Transcript / Progress** | Printable transcript; progress against your degree plan | **Student records**: the students you teach or advise (HODs: the department; Exam Office: everyone) |
+| **Exams** | Your papers with room, row and seat | Exam Office: add papers (clashes are checked as you type), publish the date sheet, assign seats, print charts |
+| **Coursework** | Hand in files for assignments, read feedback, open materials, join live quizzes | New assignment, Add material, grade and return work; **New quiz** and run it live (lobby, timer, answers, ranking, save as marks) |
+| **Calendar** | My calendar: classes, papers, deadlines, events, appointments | Director's Office: add holidays, exam periods, deadlines |
+| **Rooms** | Which rooms are free now or later | The same |
+| **Teachers** | Directory; **Book office hours** (15-minute slots) | Edit your office and hours; see your appointments |
+| **Registration** | When it's open: pick next term's courses, see live seats and checks, send to your advisor | Advisors approve or return plans; offices offer courses or **Fill from degree plans** |
+| **Evaluation** | Rate each teacher anonymously (8 questions, 2 comments) | Results appear after the Director's Office closes evaluation, and only with 3 or more answers |
+
+### 6.3 Campus
+- **Events:** browse, mark **Going** or **Interested**; limited places count down live. Anyone can propose an event; Student Affairs approve it (offices publish directly).
+- **Campus map:** buildings, offices with opening hours ("Open now"), and each room's status.
+- **Jobs:** internships and jobs from Student Affairs; save them for a reminder 2 days before the deadline.
+- **Lost & found:** report a lost or found item (with a photo); answer "This is mine" or "I found it"; handovers happen at Student Affairs.
+- **Transport:** bus routes and times; **Follow from this stop** shows your next bus and today's delay notices.
+
+### 6.4 Services
+- **Requests:** leave (goes to your batch advisor; approving it turns those days' absences into leave), transcript, bonafide letter, new ID card. Each has a status timeline and replies.
+- **Complaints:** sent to Student Affairs.
+- **Fees:** your challans with due date and late fee; **Print** gives the three-copy bank challan. The Accounts Office uses the **Fee desk** to issue challans and record payments.
+- **Inbox** (offices and advisors): requests waiting for you.
+
+### 6.5 You
+- **Profile:** add a photo (shown next to your name everywhere) and change your password.
+- **ID card:** your digital card with a QR code. Anyone can scan it, without signing in, to see that it's valid. If you lose your phone, ask Student Affairs for a new card: the old QR stops working.
+- **Notifications:** choose per kind: app and phone, only in the app, or off (IT announcements are always on). Turn on **Phone notifications** for this device; on iPhone, add the site to the Home Screen first.
+
+---
+
+## 7. Demo: prove the boundaries work (viva checklist)
 
 Open the site in a normal window and a **private/incognito** window, or on a phone, to be two people at once.
 
@@ -203,9 +254,18 @@ Open the site in a normal window and a **private/incognito** window, or on a pho
 9. **Session revocation.** Admin **deactivates** Hira while she's online: she's signed out with a message.
 10. **Audit.** Every refusal above appears live in **Overview → Blocked attempts** and the **Audit log**.
 
+**University features, live** (with the demo campus: `npm run dev` locally):
+
+11. **QR attendance.** Dr. Imran → **Academics → Attendance → Take attendance**. Hira scans the code with her phone (or opens the check-in link): her name appears on his list at once. Wait 20 seconds and the old code is refused.
+12. **Live quiz.** Dr. Imran → **Coursework → Quizzes** → the draft *Quick check: Socket.IO rooms* → **Start live quiz**. Hira joins and answers; the bars move on his screen and she sees "Correct!".
+13. **Registration.** Hira → **Registration** → **Add all for BCS-7A** → **Send**. Dr. Imran approves it and her page updates.
+14. **Last place.** Hira takes the last place in the ACM contest under **Campus → Events**; a second student sees "Full" instantly.
+15. **Anonymous evaluation.** Hira evaluates AWT. Dr. Imran can't see anything until the Director's Office closes evaluation; then he sees averages and comments, never names.
+16. **ID card.** Open Usman's ID-card link in a signed-out window: **Valid card**. Student Affairs complete his lost-card request: the same link now says **Not a valid card**.
+
 ---
 
-## 7. Troubleshooting
+## 8. Troubleshooting
 
 | Problem | Fix |
 |---|---|

@@ -99,6 +99,10 @@ Client → server events. Every event with an acknowledgement is answered with `
 | `group:join` / `group:leave` | `{ groupId }` | `GroupDTO` / `null` | Open societies only; official groups can't be left |
 | `dm:open` | `{ userId }` | `GroupDTO` | Finds or creates the thread after the DM policy check |
 | `presence:list` | none | `string[]` | Online users who share a conversational group |
+| `poll:vote` / `poll:close` | `{ messageId, optionIds }` / `{ messageId }` | `PollDTO` | Voting needs `canRead`; closing: the author or a moderator |
+| `message:react` / `message:pin` | `{ messageId, emoji }` / `{ messageId, pinned }` | reactions / pin | Reactions toggle; pins: moderators, or either person in a DM |
+| `quiz:join` / `quiz:leave` | `{ quizId }` | `{ joined }` | Students must be enrolled and the quiz started; the teacher also joins `quiz:<id>:host` |
+| `quiz:answer` | `{ quizId, questionId, choice }` | result | First answer is final; token bucket 6 per 2 s |
 
 Server → client events:
 
@@ -113,6 +117,14 @@ Server → client events:
 | `group:updated` | `{ groupId, name?, settings?, memberCount? }` | `group:<id>` |
 | `member:updated` | `{ groupId, userId, role?, mutedUntil? }` | `group:<id>` |
 | `session:revoked` | `{ reason }` | `user:<id>` |
+| `message:updated` / `poll:updated` | reactions, pin / `PollDTO` | `group:<id>` |
+| `notification:new` | `NotificationDTO` | `user:<id>` (the client refreshes the matching pages) |
+| `timetable:changed` | `{ offeringIds }` | everyone affected |
+| `attendance:update` | the session's live roster | the instructor and whoever opened the session |
+| `registration:seats` | `{ offers: [{ id, seatsTaken }] }` | everyone (seat counts move live) |
+| `event:rsvps` | `{ eventId, going, interested }` | everyone |
+| `quiz:state` | quiz phase | the quiz room and the course chat room |
+| `quiz:tally` / `quiz:presence` | answers per option / who joined | `quiz:<id>:host` only, so students can't follow the crowd |
 | `/admin` `stats` / `audit:new` | `LiveStatsDTO` / `AuditDTO` | every admin |
 
 All of these are typed once in [`packages/shared/src/events.ts`](../packages/shared/src/events.ts) and used as Socket.IO generics on both sides. Payloads are validated with the shared Zod schemas.
@@ -297,6 +309,26 @@ Indexes:
 - `User.email` unique, `User.regNo` unique-partial;
 - `CourseOffering (code, sectionId)` unique, plus a multikey `studentIds`.
 
+## 5a. University features: design notes
+
+The university features follow the same pattern as chat: **rules in `packages/shared`** (pure, unit-tested, used by the server to decide and by the browser to explain), **access checks in `packages/shared/src/access.ts`** (`canManageExams`, `canManageFees`, `canViewStudentRecord`, `canHandleRequest`, `canViewEvaluation`, …), one service per feature in `apps/server/src/services`, and live updates through `notify()` plus the events above.
+
+| Feature | Key decisions |
+|---|---|
+| **Timetable** | `ClassSlot` (weekly) + `ClassChange` (cancel/move one date) expand into a week by `classesOn()`; holidays and exam periods from the calendar suspend classes; a move onto a holiday is refused |
+| **QR attendance** | Token = HMAC-SHA256(session secret, 10-second window), shortened to 22 chars; accepted for the current and previous window (`timingSafeEqual`); check-in needs sign-in, enrolment and an open session dated today. Closing marks the rest absent and warns students near the minimum |
+| **Marks and CGPA** | `Assessment` + `Mark`; publishing notifies each student once (dedup key); finalising writes `Result`s; CGPA counts the latest attempt of a retaken course once |
+| **Exams** | Blocking checks: a student with two overlapping papers, a room used twice, two papers of one kind per course; seats from a repeatable shuffle per paper so sections mix |
+| **Files** | MongoDB **GridFS** (no extra service): extension allow-list, 5 MB per file, 50 MB per person, downloads served with `content-security-policy: sandbox`; unattached uploads are swept after a day |
+| **Live quizzes** | Server-timed questions (in-process timer + 1.5 s grace); `next` is a conditional update so a double click can't skip; scores saved as an unpublished quiz column |
+| **Registration** | `checkRegistration()` runs identically in the browser and on the server; seats are taken atomically with `$expr: seatsTaken < capacity` and rolled back if any section is full |
+| **Event places** | Same conditional `$inc` pattern, so the last place goes to exactly one of two people clicking at once |
+| **Fees** | Challans per instalment; a payment is recorded with a conditional update (never twice); late fee added after the due date; every change audited |
+| **Anonymous evaluation** | Answers stored in one sheet per course with **no student id and no time**, each at a random array position; a separate receipt (random UUID id, not an ObjectId, which embeds a timestamp) prevents answering twice. Results only after closing and with 3+ answers |
+| **ID card** | The QR holds a random 18-byte code stored on the user (unguessable, carries nothing personal); replacing a card issues a new code, so the old QR stops verifying. The public `/verify/:code` page shows only card details and is rate-limited |
+| **Reminders** | A one-minute in-process scheduler (`services/reminders.ts`) with dedup keys: classes and papers the evening before, deadlines in the morning, fee due dates, office-hour bookings |
+| **Push** | `web-push` with VAPID keys generated and stored in MongoDB; subscription endpoints must belong to a known push service (no SSRF); per-kind notification settings decide app-only, push or off |
+
 ## 6. Security
 
 **Passwords and sessions**
@@ -339,6 +371,8 @@ The app runs as one Node process, which comfortably serves a campus department. 
 
 | Level | Tooling | What it proves |
 |---|---|---|
-| Unit | Vitest | The policy matrix: every role × group type × action and every DM rule (78 cases) |
-| Integration | Vitest + in-memory MongoDB + several `socket.io-client`s + `fetch` | Real server behaviour: boundaries, room isolation, live membership sync, moderation, DM rules, rate limiting, validation, idempotency, presence, read receipts, revocation, the `/admin` namespace, provisioning, enrollment and CSV import (45 tests) |
-| End-to-end | Playwright (Chromium), production build | Several people in separate browser contexts see each other's changes live (messages, locks, enrollment, section moves), the UI reflects server rules, and history pages load on scroll (9 tests) |
+| Unit | Vitest | The policy matrix (every role × group type × action and every DM rule) and the shared academic rules: grading and CGPA, registration checks, fees, attendance outlook, bookings, next bus, ID-card validity, evaluation summaries |
+| Integration | Vitest + in-memory MongoDB + several `socket.io-client`s + `fetch` | Real server behaviour: boundaries, room isolation, live membership sync, moderation, DM rules, rate limiting, validation, idempotency, presence, read receipts, revocation, the `/admin` namespace, provisioning, plus every university service (attendance windows, marks, exams, coursework and a full live quiz, registration and event races, fees, requests, evaluation anonymity, ID cards, push) |
+| End-to-end | Playwright (Chromium), production build | Several people in separate browser contexts see each other's changes live across chat and the university features (49 tests) |
+
+In total: **321** unit and integration tests and **49** end-to-end tests, all passing.

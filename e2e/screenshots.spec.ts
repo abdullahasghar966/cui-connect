@@ -3,7 +3,7 @@
  *   SCREENSHOTS=1 npx playwright test e2e/screenshots.spec.ts
  */
 import { io } from 'socket.io-client';
-import { expect, openConversation, PEOPLE, test } from './fixtures';
+import { expect, goToClearWeek, openConversation, PEOPLE, test } from './fixtures';
 
 test.skip(!process.env.SCREENSHOTS, 'Set SCREENSHOTS=1 to regenerate docs/screenshots');
 
@@ -87,4 +87,48 @@ test('capture documentation screenshots', async ({ browser, person, baseURL }) =
   await expect(dark.locator('.group\\/message').first()).toBeVisible();
   await dark.waitForTimeout(300);
   await dark.screenshot({ path: shot('chat-dark') });
+});
+
+test('capture university feature screenshots', async ({ person }) => {
+  test.setTimeout(180_000);
+  const settle = async (page: import('@playwright/test').Page) => {
+    await page.waitForLoadState('networkidle');
+    await page.waitForTimeout(700); // let entrance animations finish
+  };
+
+  const hira = await person(PEOPLE.hira, { viewport: DESKTOP, colorScheme: 'light' });
+  for (const [path, name] of [
+    ['/home', 'uni-home'],
+    ['/academics/timetable', 'uni-timetable'],
+    ['/academics/results', 'uni-results'],
+    ['/academics/registration', 'uni-registration'],
+    ['/campus/map', 'uni-campus-map'],
+    ['/me/id-card', 'uni-id-card'],
+  ] as const) {
+    await hira.goto(path);
+    // Show a normal teaching week, not one suspended by a holiday or exam period.
+    if (name === 'uni-timetable') await goToClearWeek(hira);
+    await settle(hira);
+    await hira.screenshot({ path: shot(name) });
+  }
+
+  const usman = await person(PEOPLE.usman, { viewport: DESKTOP, colorScheme: 'light' });
+  await usman.goto('/services/fees');
+  await settle(usman);
+  await usman.screenshot({ path: shot('uni-fees') });
+
+  const imran = await person(PEOPLE.imran, { viewport: DESKTOP, colorScheme: 'light' });
+  await imran.goto('/academics/attendance');
+  await imran
+    .getByRole('list', { name: 'Your courses' })
+    .locator(':scope > li', { hasText: 'Advanced Web Technologies · BCS-7A' })
+    .getByRole('button', { name: /Take attendance/ })
+    .first()
+    .click();
+  await expect(imran.getByTestId('attendance-qr')).toBeVisible();
+  const path = (await imran.getByTestId('attendance-qr').getAttribute('data-checkin-path')) ?? '';
+  await hira.goto(path);
+  await expect(imran.getByText('1 / 6 checked in')).toBeVisible();
+  await settle(imran);
+  await imran.screenshot({ path: shot('uni-attendance-qr') });
 });
