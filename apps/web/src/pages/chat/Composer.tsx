@@ -23,6 +23,7 @@ import {
   type KeyboardEvent,
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -82,6 +83,9 @@ export function Composer({ group }: { group: GroupDTO }) {
   const replyTo = useUi((s) => s.replyTo[group.id]);
   const setReplyTo = useUi((s) => s.setReplyTo);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  // Where the caret goes once the text that `pick` inserted is rendered. Set in the same commit
+  // (layout effect): a later frame would let fast typing land before the caret moves.
+  const caretAfterRender = useRef<number | null>(null);
   const lastTypingSent = useRef(0);
   const idleTimer = useRef<number | undefined>(undefined);
   const tick = useMuteExpiry(group.mutedUntil);
@@ -167,12 +171,18 @@ export function Composer({ group }: { group: GroupDTO }) {
     setText(next);
     setMentioned((list) => (list.some((p) => p.id === person.id) ? list : [...list, person]));
     setQuery(null);
-    const position = query.start + inserted.length;
-    requestAnimationFrame(() => {
-      el.focus();
-      el.setSelectionRange(position, position);
-    });
+    caretAfterRender.current = query.start + inserted.length;
   };
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs after each text change, by design
+  useLayoutEffect(() => {
+    const el = textareaRef.current;
+    const position = caretAfterRender.current;
+    if (!el || position === null) return;
+    caretAfterRender.current = null;
+    el.focus();
+    el.setSelectionRange(position, position);
+  }, [text]);
 
   const submit = (event?: FormEvent) => {
     event?.preventDefault();

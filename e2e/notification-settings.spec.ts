@@ -19,13 +19,16 @@ test('a student turns mentions off, then back on', async ({ person }) => {
   // Imran mentions him: the message arrives, the notification doesn't.
   await openConversation(ahmed, AWT);
   await openConversation(imran, AWT);
-  const mention = async (text: string) => {
+  const run = Date.now().toString(36); // unique text, so a rerun never matches an older message
+  const mention = async (words: string) => {
+    const text = `${words} (${run})`;
     const box = imran.getByRole('textbox', { name: `Message ${AWT}` });
     await box.pressSequentially('@Ahmed N');
     await imran.getByRole('option', { name: 'Ahmed Nawaz' }).click();
     await box.pressSequentially(text);
     await box.press('Enter');
-    await expect(ahmed.getByText(text)).toBeVisible();
+    // Scoped to the chat: once mentions are on, the toast quotes the same text.
+    await expect(ahmed.getByRole('main').getByText(text)).toBeVisible();
   };
   await mention('please check the lab sheet.');
   await ahmed.goto('/notifications');
