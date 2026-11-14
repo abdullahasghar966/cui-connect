@@ -214,7 +214,9 @@ The app is one Node.js process (UI + API + Socket.IO), so it needs a host that k
 2. **Render:** *New → Blueprint*, pick this GitHub repository, then fill in the two values it asks for: `MONGODB_URI` (the Atlas string) and `SETUP_CODE` (any secret phrase).
 3. Open the `https://….onrender.com` link. The **Set up CUI Connect** page asks for the setup code and creates your administrator; the admin console then shows a five-step checklist (departments → faculty and staff → sections → students → courses).
 
-Everyone signs in with the account the admin creates for them and can change their password from the account menu. The free service sleeps after 15 minutes without visitors; the next visit wakes it in about a minute. The site starts empty: no demo data and no demo accounts.
+The live site at https://cui-connect.onrender.com runs as a **public demo**: the sample campus with one-click demo accounts on the login page, restored fresh every time the service starts. The free service sleeps after 15 minutes without visitors; the next visit wakes it in about a minute.
+
+For a **real campus** instead, set `AUTO_SEED` and `DEMO_MODE` to `false` and `SEED_ON_START` to `none` in `render.yaml` (or the Render dashboard): the site then starts empty, the setup page creates your administrator, and everyone signs in with the account the admin creates for them.
 
 ## Start from scratch (your own campus)
 

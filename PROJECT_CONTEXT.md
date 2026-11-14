@@ -73,7 +73,7 @@ sessions; work only in this local session.
   5. **Time zone:** Asia/Karachi (fixed +05:00) for "today", "next class" and reminders. The server runs on UTC.
   6. **Landing page:** Home (`/home`) after sign-in, instead of Chats.
   7. **Data:**
-     - The live site starts empty for the new features; it's the user's real campus.
+     - The live site starts empty for the new features; it's the user's real campus. **Changed 2026-11-14:** the user chose a public demo: `render.yaml` sets AUTO_SEED/DEMO_MODE true and SEED_ON_START=reset (fresh demo campus on every start). The old Atlas cluster (cluster0.no4zlbv) no longer exists; a new MONGODB_URI is needed.
      - Local runs and tests get a full sample campus.
      - Admin pages offer CSV import for the catalog (timetable CSV is optional, not done).
      - **Still to ask the user after Stage B:** do they want a second free Render "demo" site with sample data?

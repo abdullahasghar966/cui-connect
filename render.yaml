@@ -30,11 +30,16 @@ services:
       # One load balancer in front of the app: rate limits see each visitor's real IP.
       - key: TRUST_PROXY
         value: "1"
-      # A real campus: no demo data, no demo accounts on the login page.
+      # Public demo: the sample COMSATS campus with one-click demo accounts on the login page.
+      # The free service sleeps after 15 idle minutes; SEED_ON_START=reset restores the demo
+      # campus on every start, so visitors' changes never pile up. For a real campus set
+      # AUTO_SEED and DEMO_MODE to "false", SEED_ON_START to "none", and use the setup page.
       - key: AUTO_SEED
-        value: "false"
+        value: "true"
       - key: DEMO_MODE
-        value: "false"
+        value: "true"
+      - key: SEED_ON_START
+        value: "reset"
       # The embedded MongoDB binary is only for local development; don't download it here.
       - key: MONGOMS_DISABLE_POSTINSTALL
         value: "1"
