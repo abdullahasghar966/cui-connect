@@ -7,7 +7,7 @@ CUI Connect is a real-time university platform for COMSATS University Islamabad:
 
 ## How to sign in
 
-No sign-up needed. The sign-in page lists **demo accounts**: click any of them to sign in instantly (the shared password, `Comsats@2026`, is shown there too). The demo campus resets every night, so feel free to click everything.
+No sign-up needed. The sign-in page lists **demo accounts**: click any of them to sign in instantly (the shared password, `Comsats@2026`, is shown there too). The demo campus resets every night, so feel free to click everything; if another visitor already tried a step today, its button may read slightly differently (noted below).
 
 **Tip: be two people at once.** Most features are real-time, and the best way to see that is with two windows side by side: a normal window and a **private/incognito** window (each keeps its own sign-in).
 
@@ -15,9 +15,9 @@ No sign-up needed. The sign-in page lists **demo accounts**: click any of them t
 
 **1. A student's day (1 min).** Sign in as **Hira Khan (BCS-7A)**. *Home* shows her next class, unread chats and campus events. Open **Academics → Timetable**, **Results** (marks, projected grades, GPA and CGPA) and **You → ID card**.
 
-**2. Live QR attendance (2 min).** Window A: **Dr. Imran Haider** → *Academics → Attendance* → **Take attendance** on *Advanced Web Technologies · BCS-7A*. A QR code appears that changes every 10 seconds. Window B: **Hira** scans it with a phone camera (or open the link under the code). Her name turns green on the teacher's list instantly.
+**2. Live QR attendance (2 min, needs a phone).** Window A: **Dr. Imran Haider** → *Academics → Attendance* → **Take attendance** on *Advanced Web Technologies · BCS-7A* (or **Attendance is open** if it was already started today; for a fresh roll, use *Professional Practices · BCS-7B* with **Usman Tariq** as the student). A QR code appears that changes every 10 seconds. On your **phone**, first open https://cui-connect.onrender.com and tap **Hira Khan** (sign in before scanning: the code changes every 10 seconds), then point the phone camera at the code and open the link. Her name turns green on the teacher's list instantly.
 
-**3. A live quiz (2 min).** Window A: **Dr. Imran** → *Academics → Coursework* → *Advanced Web Technologies* → *Quizzes* → *Quick check: Socket.IO rooms* → **Start live quiz**. Window B: **Hira** opens *Coursework* and joins from the live banner. Answer the questions: the teacher sees the answers arrive as live bars, then a ranking.
+**3. A live quiz (2 min).** Window A: **Dr. Imran** → *Academics → Coursework* → *Advanced Web Technologies* → *Quizzes* → *Quick check: Socket.IO rooms* → **Start live quiz** (if it has already been run today, **New quiz** makes another in a minute). Window B: **Hira** opens *Coursework* and joins from the live banner. Answer the questions: the teacher sees the answers arrive as live bars, then a ranking.
 
 **4. Communication rules (2 min).** As **Hira**, open *CS Department Notices*: she can read but not post, and the box explains why. In window A, **Dr. Imran** opens the *Advanced Web Technologies · BCS-7A* chat and presses **Lock**: Hira's message box becomes read-only on the spot. As **Usman Tariq (BCS-7B)**, notice that none of the BCS-7A conversations exist for him.
 
