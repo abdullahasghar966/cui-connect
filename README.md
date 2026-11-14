@@ -4,7 +4,7 @@
 
 *Lab Assignment 1 (CLO-5) · Advanced Web Technologies*
 
-**Live:** https://cui-connect.onrender.com · **[User guide](docs/USER_GUIDE.md)**
+**Live demo:** https://cui-connect.onrender.com (one-click demo accounts) · **[10-minute demo guide](docs/DEMO.md)** · **[User guide](docs/USER_GUIDE.md)**
 
 The university's structure (departments, sections, course offerings, offices) creates the groups. A server-side policy engine enforces **communication boundaries**: who can post in which group, who can join it, who can moderate it, and who can message whom directly. Every boundary is checked on the server for every Socket.IO event and REST call, and the UI explains each rule to the user.
 

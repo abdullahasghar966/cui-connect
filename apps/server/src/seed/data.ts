@@ -70,6 +70,12 @@ export const DEMO_ACCOUNTS: DemoAccount[] = [
     role: 'staff',
     note: 'Issues fee challans and records payments on the fee desk',
   },
+  {
+    label: 'Student Affairs',
+    identifier: 'student.affairs@comsats.edu.pk',
+    role: 'staff',
+    note: 'Approves events, answers complaints and replaces lost ID cards',
+  },
 ];
 
 export const DEPARTMENTS = [
