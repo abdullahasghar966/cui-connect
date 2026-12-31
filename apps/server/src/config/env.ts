@@ -47,7 +47,12 @@ const schema = z.object({
     .transform((v) => v || undefined),
   AUTO_SEED: z.stringbool().default(true),
   DEMO_MODE: z.stringbool().default(true),
-  SEED_ON_START: z.enum(['reset', 'none']).default('none'),
+  /**
+   * `reset` wipes and re-seeds on every start (end-to-end tests). `daily` is for public demos: it
+   * re-seeds only when the demo data is missing, unfinished or due for its nightly reset, so a
+   * sleeping free server wakes up quickly.
+   */
+  SEED_ON_START: z.enum(['reset', 'daily', 'none']).default('none'),
   /**
    * Public demo sites only: restore the demo campus every night at this hour, campus time
    * (Asia/Karachi), so visitors' changes don't pile up and the demo's dates stay current

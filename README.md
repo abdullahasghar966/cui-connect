@@ -214,7 +214,7 @@ The app is one Node.js process (UI + API + Socket.IO), so it needs a host that k
 2. **Render:** *New → Blueprint*, pick this GitHub repository, then fill in the two values it asks for: `MONGODB_URI` (the Atlas string) and `SETUP_CODE` (any secret phrase).
 3. Open the `https://….onrender.com` link. The **Set up CUI Connect** page asks for the setup code and creates your administrator; the admin console then shows a five-step checklist (departments → faculty and staff → sections → students → courses).
 
-The live site at https://cui-connect.onrender.com runs as a **public demo**: the sample campus with one-click demo accounts on the login page, restored fresh every time the service starts and every night at 4 AM Pakistan time. A small GitHub Actions workflow ([`keep-warm.yml`](.github/workflows/keep-warm.yml)) visits it every 10 minutes so the free service never falls asleep and opens instantly.
+The live site at https://cui-connect.onrender.com runs as a **public demo**: the sample campus with one-click demo accounts on the login page, restored once a day, at 4 AM Pakistan time or when the service next wakes up after it. A small GitHub Actions workflow ([`keep-warm.yml`](.github/workflows/keep-warm.yml)) visits it so the free service sleeps less often; GitHub may run it far less than every 10 minutes, so a visitor can still meet the "waking up" page for a moment.
 
 For a **real campus** instead, set `AUTO_SEED` and `DEMO_MODE` to `false` and `SEED_ON_START` to `none` in `render.yaml` (or the Render dashboard): the site then starts empty, the setup page creates your administrator, and everyone signs in with the account the admin creates for them.
 

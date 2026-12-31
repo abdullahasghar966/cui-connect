@@ -13,6 +13,7 @@ import {
   Message,
   Section,
   type SectionDoc,
+  SeedState,
   User,
   type UserDoc,
 } from '../models';
@@ -74,6 +75,8 @@ function must<T>(value: T | undefined | null, what: string): T {
  * admin services) so the audit log isn't flooded with one entry per seeded account.
  */
 export async function seedDatabase(): Promise<SeedSummary> {
+  // First: if this seed is cut short, the next start must not take the data for complete.
+  await SeedState.deleteMany({});
   await Promise.all(DATA_MODELS.map((model) => model.collection.deleteMany({})));
   await clearStoredFiles();
   invalidateOrgLookup();
@@ -504,5 +507,6 @@ export async function seedDatabase(): Promise<SeedSummary> {
     actor: null,
     summary: `Demo campus loaded: ${summary.users} accounts, ${summary.groups} groups, ${summary.messages} messages`,
   });
+  await SeedState.create({ seededAt: new Date() });
   return summary;
 }

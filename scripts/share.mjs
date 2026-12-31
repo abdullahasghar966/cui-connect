@@ -42,7 +42,7 @@ server.on('exit', (code) => {
   stop(code ?? 1);
 });
 
-const health = `http://localhost:${port}/api/health`;
+const health = `http://localhost:${port}/api/ready`;
 for (let ready = false; !ready; ) {
   ready = await fetch(health).then(
     (res) => res.ok,
