@@ -7,7 +7,8 @@ services:
     plan: free
     region: singapore
     buildCommand: npm ci --include=dev && npm run build
-    startCommand: npm start
+    # Same as `npm start`, minus two npm start-ups (slow on the free plan's small CPU).
+    startCommand: node apps/server/dist/index.mjs
     healthCheckPath: /api/health
     envVars:
       - key: NODE_VERSION
@@ -31,17 +32,18 @@ services:
       - key: TRUST_PROXY
         value: "1"
       # Public demo: the sample COMSATS campus with one-click demo accounts on the login page.
-      # The free service sleeps after 15 idle minutes; SEED_ON_START=reset restores the demo
-      # campus on every start, so visitors' changes never pile up. For a real campus set
+      # The free service sleeps after 15 idle minutes. SEED_ON_START=daily restores the demo
+      # campus on the first start after the nightly reset hour below; other starts keep the data,
+      # so they are quick. For a real campus set
       # AUTO_SEED and DEMO_MODE to "false", SEED_ON_START to "none", and use the setup page.
       - key: AUTO_SEED
         value: "true"
       - key: DEMO_MODE
         value: "true"
       - key: SEED_ON_START
-        value: "reset"
-      # ...and every night at 4 AM Pakistan time, so the demo's dates stay current while the
-      # keep-warm workflow (.github/workflows/keep-warm.yml) stops the service from sleeping.
+        value: "daily"
+      # Restore it at 4 AM Pakistan time, so visitors' changes don't pile up and the demo's
+      # dates stay current. A service asleep at that hour does it when it next wakes up.
       - key: DEMO_RESET_HOUR
         value: "4"
       # The embedded MongoDB binary is only for local development; don't download it here.

@@ -21,7 +21,7 @@ export default defineConfig({
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
     command: 'node apps/server/dist/index.mjs',
-    url: `http://localhost:${PORT}/api/health`,
+    url: `http://localhost:${PORT}/api/ready`,
     reuseExistingServer: false,
     timeout: 180_000,
     env: {

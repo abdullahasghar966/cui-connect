@@ -13,6 +13,7 @@ const server = await startServer({
   dbName: env.MONGO_DB_NAME,
   autoSeed: env.AUTO_SEED,
   resetSeed: env.SEED_ON_START === 'reset',
+  dailySeed: env.SEED_ON_START === 'daily',
   demoResetHour: env.DEMO_RESET_HOUR,
 }).catch((err: unknown) => {
   if (mongo.mode !== 'external') throw err;

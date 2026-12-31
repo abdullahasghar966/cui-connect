@@ -35,6 +35,7 @@ import { Result } from './Result';
 import { Room } from './Room';
 import { SeatAssignment } from './SeatAssignment';
 import { Section } from './Section';
+import { SeedState } from './SeedState';
 import { ServerKey } from './ServerKey';
 import { ServiceRequest } from './ServiceRequest';
 import { StoredFile } from './StoredFile';
@@ -79,6 +80,7 @@ export * from './Result';
 export * from './Room';
 export * from './SeatAssignment';
 export * from './Section';
+export * from './SeedState';
 export * from './ServerKey';
 export * from './ServiceRequest';
 export * from './StoredFile';
@@ -135,6 +137,7 @@ export const ALL_MODELS = [
   LostClaim,
   BusRoute,
   SavedRoute,
+  SeedState,
 ] as const;
 
 /** Campus data, wiped by a reseed or a fresh setup (server keys stay). */

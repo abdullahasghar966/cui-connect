@@ -18,10 +18,10 @@ export function demoResetDue(now: Date, hour: number, lastDay: string | null): b
 /**
  * Public demo sites: restores the demo campus once a night. Everyone connected is disconnected
  * first (their sessions point at accounts the reseed replaces, so the app returns to sign-in).
- * The day of the start-up seed counts as done, so a restart doesn't reseed twice.
+ * The day of the last seed (`seededAt`) counts as done, so a restart doesn't reseed twice.
  */
-export function startDemoReset(io: IoServer, hour: number, now = new Date()): () => void {
-  let lastDay: string | null = campusClock(now).date;
+export function startDemoReset(io: IoServer, hour: number, seededAt = new Date()): () => void {
+  let lastDay: string | null = campusClock(seededAt).date;
   let running = false;
   const tick = async () => {
     if (running || !demoResetDue(new Date(), hour, lastDay)) return;

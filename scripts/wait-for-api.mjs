@@ -6,7 +6,7 @@ import path from 'node:path';
 const envFile = path.resolve(import.meta.dirname, '..', '.env');
 if (existsSync(envFile)) process.loadEnvFile(envFile);
 
-const url = `http://localhost:${process.env.API_PORT ?? 4000}/api/health`;
+const url = `http://localhost:${process.env.API_PORT ?? 4000}/api/ready`;
 const deadline = Date.now() + 10 * 60_000;
 let announced = false;
 

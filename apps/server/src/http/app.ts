@@ -68,7 +68,11 @@ export function createApp() {
   app.use(cookieParser());
 
   app.get('/api/health', (_req, res) => {
-    res.json({ ok: true, time: new Date().toISOString() });
+    res.json({ ok: true, ready: true, time: new Date().toISOString() });
+  });
+  // Only answers 200 once the server is ready: scripts and tests wait for it.
+  app.get('/api/ready', (_req, res) => {
+    res.json({ ready: true });
   });
   app.use('/api/auth', authRouter);
   // Public: anyone may check an ID card by scanning its QR.
